@@ -34,6 +34,26 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+        public ResponseEntity<Map<String, Object>> handleBadRequest(
+        IllegalArgumentException exception
+) {
+    return buildResponse(
+            HttpStatus.BAD_REQUEST,
+            exception.getMessage()
+    );
+}
+
+@ExceptionHandler(IllegalStateException.class)
+public ResponseEntity<Map<String, Object>> handleConflict(
+        IllegalStateException exception
+) {
+    return buildResponse(
+            HttpStatus.CONFLICT,
+            exception.getMessage()
+    );
+}
+
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Map<String, Object>> handleBadCredentials(
             BadCredentialsException exception
