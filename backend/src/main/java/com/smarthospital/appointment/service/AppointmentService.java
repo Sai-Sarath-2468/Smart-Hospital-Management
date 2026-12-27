@@ -7,6 +7,8 @@ import com.smarthospital.appointment.entity.Appointment;
 import com.smarthospital.appointment.repository.AppointmentRepository;
 import com.smarthospital.common.enums.AppointmentStatus;
 import com.smarthospital.common.enums.Role;
+import com.smarthospital.common.enums.LeaveStatus;
+import com.smarthospital.leave.repository.DoctorLeaveRepository;
 import com.smarthospital.doctor.entity.Doctor;
 import com.smarthospital.doctor.repository.DoctorRepository;
 import com.smarthospital.exception.DuplicateResourceException;
@@ -33,6 +35,7 @@ public class AppointmentService {
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
     private final UserRepository userRepository;
+    private final DoctorLeaveRepository doctorLeaveRepository;
 
     // Patient books an appointment
     @Transactional
@@ -69,6 +72,21 @@ public class AppointmentService {
             );
         }
 
+        boolean doctorOnLeave =
+                doctorLeaveRepository
+                        .existsByDoctorIdAndStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+                                doctor.getId(),
+                                LeaveStatus.APPROVED,
+                                request.getAppointmentDateTime().toLocalDate(),
+                                request.getAppointmentDateTime().toLocalDate()
+                        );
+
+        if (doctorOnLeave) {
+            throw new IllegalStateException(
+                    "Doctor is unavailable on the selected date due to approved leave"
+            );
+        }
+        
         LocalDateTime appointmentTime =
                 request.getAppointmentDateTime();
 
